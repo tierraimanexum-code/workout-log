@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Workout Log">
+<meta name="apple-mobile-web-app-title" content="Tworkout">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
-<title>Workout Log</title>
+<title>Tworkout</title>
 <style>
   :root {
     color-scheme: light dark;
@@ -79,7 +79,17 @@
 
   .ex { background: var(--card); border-radius: 14px; padding: 12px 14px 10px; margin-bottom: 12px; }
   .ex-head { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
-  .ex-num { color: var(--muted); font-weight: 700; font-size: 15px; width: 22px; }
+  .ex-num { color: var(--muted); font-weight: 700; font-size: 15px; min-width: 14px; }
+  .grip { display: flex; align-items: center; gap: 6px; align-self: stretch; padding: 0 6px 0 0; margin-left: -4px; color: var(--muted); cursor: grab; touch-action: none; }
+  .grip svg { width: 14px; height: 20px; opacity: .55; }
+  /* Long-press to drag: stop the phone selecting text or showing a menu on non-input parts */
+  .ex { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; position: relative; }
+  .ex input { -webkit-user-select: text; user-select: text; }
+  .ex.shift { transition: transform .18s ease; }
+  .ex.dragging { z-index: 5; box-shadow: 0 14px 32px rgba(0,0,0,.22); transform-origin: center; cursor: grabbing; }
+  .ex.dragging .ex-head { opacity: .95; }
+  .ex.pressing { transition: transform .2s ease; transform: scale(.985); }
+  .dragtip { font-size: 13px; color: var(--muted); text-align: center; margin: -4px 0 12px; }
   .ex-name { flex: 1; border: 0; background: transparent; font-size: 19px; font-weight: 600; padding: 6px 0; outline: none; }
   .ex-name::placeholder { color: var(--muted); font-weight: 500; }
   .x { color: var(--muted); font-size: 22px; width: 36px; height: 36px; border-radius: 50%; line-height: 1; }
@@ -134,7 +144,7 @@
   <!-- Home: list of workout days -->
   <section class="home">
     <header>
-      <h1>Workouts</h1>
+      <h1>Tworkout</h1>
       <button class="link" id="settingsBtn">Backup</button>
     </header>
     <input class="search" id="search" type="search" placeholder="Search workouts or exercises" autocomplete="off">
@@ -158,6 +168,7 @@
       <input class="dayname" id="dayName" placeholder="Workout name, e.g. Leg day" autocomplete="off" enterkeyhint="next">
       <button class="repeat" id="repeatBtn">Repeat a past workout</button>
       <div id="exercises"></div>
+      <div class="dragtip" id="dragTip">Hold an exercise and drag to move it</div>
       <button class="addex" id="addExBtn">+ Add exercise</button>
       <div class="label">Notes</div>
       <textarea class="notes" id="notes" placeholder="How it felt, anything to change next time..."></textarea>
@@ -295,7 +306,7 @@
       `<button class="kind" data-act="kind" data-kind="${key}" aria-pressed="${key === k}">${v.label}</button>`).join('');
     return `<div class="ex" data-i="${i}">
       <div class="ex-head">
-        <span class="ex-num">${i + 1}</span>
+        <span class="grip" title="Hold and drag to move"><svg viewBox="0 0 14 20" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="4" cy="16" r="1.7"/><circle cx="10" cy="16" r="1.7"/></g></svg><span class="ex-num">${i + 1}</span></span>
         <input class="ex-name" data-f="name" value="${esc(e.name)}" placeholder="Exercise, e.g. Squats" autocomplete="off" enterkeyhint="next" aria-label="Exercise name">
         <button class="x" data-act="remove" aria-label="Remove exercise">&times;</button>
       </div>
@@ -313,6 +324,7 @@
   }
   function renderExercises() {
     $('exercises').innerHTML = current.exercises.map(exerciseHTML).join('');
+    $('dragTip').style.display = current.exercises.length > 1 ? 'block' : 'none';
     $('repeatBtn').style.display = current.exercises.some((e) => e.name.trim()) || workouts.every((w) => w.id === current.id) ? 'none' : 'block';
   }
 
@@ -441,6 +453,112 @@
     $('picker').close();
   };
 
+  // ---------- reorder: long press (or grab the dots) and drag ----------
+  {
+    const HOLD_MS = 400;
+    let press = null;   // pending long press
+    let drag = null;    // active drag
+
+    const pointY = (ev) => (ev.touches ? ev.touches[0] : ev).clientY;
+    const pointX = (ev) => (ev.touches ? ev.touches[0] : ev).clientX;
+
+    function onStart(ev) {
+      if (drag || press) return;
+      if (ev.button > 0) return;
+      const card = ev.target.closest('.ex');
+      if (!card || current.exercises.length < 2) return;
+      const onGrip = !!ev.target.closest('.grip');
+      if (!onGrip && ev.target.closest('input, button')) return;
+      const y = pointY(ev), x = pointX(ev);
+      if (onGrip) { ev.preventDefault(); begin(card, y); return; }
+      card.classList.add('pressing');
+      press = { card, x, y, timer: setTimeout(() => { card.classList.remove('pressing'); press = null; begin(card, y); }, HOLD_MS) };
+    }
+    function cancelPress() {
+      if (!press) return;
+      clearTimeout(press.timer);
+      press.card.classList.remove('pressing');
+      press = null;
+    }
+    function begin(card, y) {
+      document.activeElement?.blur?.();
+      const cards = [...$('exercises').querySelectorAll('.ex')];
+      const from = cards.indexOf(card);
+      const rects = cards.map((c) => c.getBoundingClientRect());
+      const gap = cards.length > 1 ? rects[1].top - rects[0].bottom : 12;
+      drag = { card, cards, from, to: from, startY: y, startScroll: window.scrollY, y, rects: rects.map((r) => ({ top: r.top + window.scrollY, h: r.height })), step: rects[from].height + gap, raf: 0,
+        maxScroll: document.documentElement.scrollHeight - window.innerHeight };
+      cards.forEach((c) => c !== card && c.classList.add('shift'));
+      card.classList.add('dragging');
+      navigator.vibrate?.(15);
+      tick();
+    }
+    function onMove(ev) {
+      if (press) {
+        if (Math.hypot(pointX(ev) - press.x, pointY(ev) - press.y) > 8) cancelPress(); // it's a scroll
+        return;
+      }
+      if (!drag) return;
+      ev.preventDefault();
+      drag.y = pointY(ev);
+      layout();
+    }
+    function layout() {
+      const { card, cards, from, rects, step } = drag;
+      // Keep the card within the list
+      const first = rects[0].top, last = rects[rects.length - 1].top + rects[rects.length - 1].h;
+      const raw = drag.y + window.scrollY - (drag.startY + drag.startScroll);
+      const dy = Math.max(first - rects[from].top, Math.min(last - rects[from].top - rects[from].h, raw));
+      card.style.transform = `translateY(${dy}px) scale(1.02)`;
+      // Moving up: swap once the card's top passes a neighbour's middle. Moving down: its bottom.
+      const top = rects[from].top + dy, bottom = top + rects[from].h;
+      let to = from;
+      for (let i = 0; i < rects.length; i++) {
+        const m = rects[i].top + rects[i].h / 2;
+        if (i < from && top < m) { to = i; break; }
+        if (i > from && bottom > m) to = i;
+      }
+      drag.to = to;
+      cards.forEach((c, i) => {
+        if (c === card) return;
+        const shift = from < to && i > from && i <= to ? -step : from > to && i >= to && i < from ? step : 0;
+        c.style.transform = shift ? `translateY(${shift}px)` : '';
+      });
+    }
+    // Scroll the page when dragging near the top or bottom edge
+    function tick() {
+      if (!drag) return;
+      const edge = 70, h = window.innerHeight;
+      const v = drag.y < edge ? -(edge - drag.y) / 4 : drag.y > h - edge ? (drag.y - (h - edge)) / 4 : 0;
+      const next = Math.max(0, Math.min(drag.maxScroll, window.scrollY + v));
+      if (next !== window.scrollY) { window.scrollTo(0, next); layout(); }
+      drag.raf = requestAnimationFrame(tick);
+    }
+    function onEnd() {
+      cancelPress();
+      if (!drag) return;
+      cancelAnimationFrame(drag.raf);
+      const { from, to } = drag;
+      drag = null;
+      if (from !== to) {
+        const [moved] = current.exercises.splice(from, 1);
+        current.exercises.splice(to, 0, moved);
+        touch();
+      }
+      renderExercises();
+    }
+
+    const list = $('exercises');
+    list.addEventListener('touchstart', onStart, { passive: false });
+    list.addEventListener('mousedown', onStart);
+    window.addEventListener('touchmove', onMove, { passive: false });
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('touchend', onEnd);
+    window.addEventListener('touchcancel', onEnd);
+    window.addEventListener('mouseup', onEnd);
+    list.addEventListener('contextmenu', (ev) => { if (press || drag) ev.preventDefault(); });
+  }
+
   // ---------- backup ----------
   document.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => b.closest('dialog').close()));
   $('settingsBtn').onclick = () => { $('backupMsg').textContent = ''; $('settings').showModal(); };
@@ -448,7 +566,7 @@
     const blob = new Blob([JSON.stringify({ app: 'workout-log', version: 2, workouts }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `workout-log-backup-${todayISO()}.json`;
+    a.download = `tworkout-backup-${todayISO()}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
@@ -477,7 +595,7 @@
       renderList();
       $('backupMsg').textContent = `Restored ${incoming.length} workouts (${added} new).`;
     } catch {
-      $('backupMsg').textContent = "That file doesn't look like a Workout Log backup.";
+      $('backupMsg').textContent = "That file doesn't look like a Tworkout backup.";
     }
   };
 
