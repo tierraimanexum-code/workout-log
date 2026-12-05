@@ -85,6 +85,9 @@
   .x { color: var(--muted); font-size: 22px; width: 36px; height: 36px; border-radius: 50%; line-height: 1; }
   .x:active { background: var(--line); }
 
+  .kinds { display: flex; gap: 6px; margin: 8px 0 2px; flex-wrap: wrap; }
+  .kind { font-size: 13px; font-weight: 600; padding: 6px 11px; border-radius: 999px; background: var(--field); color: var(--muted); min-height: 32px; }
+  .kind[aria-pressed=true] { background: var(--text); color: var(--bg); }
   .sets { width: 100%; border-collapse: collapse; margin-top: 6px; }
   .sets th { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; padding: 4px 4px 2px; }
   .sets th:first-child, .sets td:first-child { width: 52px; text-align: left; }
@@ -177,7 +180,7 @@
 
 <dialog id="picker">
   <h2>Repeat a past workout</h2>
-  <p>Copies its exercises and number of sets. Last time's reps and weights show in grey so you know what to aim for.</p>
+  <p>Copies its exercises and number of sets. Last time's numbers show in grey so you know what to aim for.</p>
   <div class="list" id="pickerList"></div>
   <button class="close" data-close>Cancel</button>
 </dialog>
@@ -209,8 +212,16 @@
   const fmtShort = (s) => parseISO(s).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
   const fmtWeekday = (s) => parseISO(s).toLocaleDateString(undefined, { weekday: 'long' });
   const fmtMonth = (s) => parseISO(s).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-  const emptySet = () => ({ reps: '', weight: '' });
-  const newExercise = (name = '', n = DEFAULT_SETS) => ({ id: uid(), name, sets: Array.from({ length: n }, emptySet) });
+  const emptySet = () => ({ reps: '', weight: '', time: '' });
+  // What each exercise type logs per set
+  const KINDS = {
+    weight: { label: 'Reps + weight', cols: [['reps', 'Reps', 'numeric', ''], ['weight', 'Weight (kg)', 'decimal', '']] },
+    reps:   { label: 'Reps only',     cols: [['reps', 'Reps', 'text', 'e.g. 20 steps']] },
+    time:   { label: 'Time',          cols: [['time', 'Time', 'text', 'e.g. 30s or 1 min']] },
+  };
+  const kindOf = (e) => (KINDS[e.kind] ? e.kind : 'weight');
+  const filled = (e, st) => KINDS[kindOf(e)].cols.some(([f]) => st[f]);
+  const newExercise = (name = '', n = DEFAULT_SETS, kind = 'weight') => ({ id: uid(), name, kind, sets: Array.from({ length: n }, emptySet) });
 
   // ---------- storage ----------
   function load() {
@@ -233,11 +244,16 @@
   let current = null;
 
   const isEmpty = (w) => !w.name.trim() && !w.notes.trim() &&
-    w.exercises.every((e) => !e.name.trim() && e.sets.every((s) => !s.reps && !s.weight));
+    w.exercises.every((e) => !e.name.trim() && e.sets.every((st) => !st.reps && !st.weight && !st.time));
   const titleOf = (w) => w.name.trim() || w.exercises.map((e) => e.name.trim()).filter(Boolean)[0] || 'Workout';
   function setSummary(e) {
-    const done = e.sets.filter((s) => s.reps || s.weight);
+    const done = e.sets.filter((st) => filled(e, st));
     if (!done.length) return `${e.sets.length} sets`;
+    const k = kindOf(e);
+    if (k !== 'weight') {
+      const vals = [...new Set(done.map((st) => st[k === 'time' ? 'time' : 'reps']))];
+      return `${done.length}×${vals.join('/')}`;
+    }
     const reps = [...new Set(done.map((s) => s.reps).filter(Boolean))];
     const top = Math.max(...done.map((s) => parseFloat(s.weight) || 0));
     return `${done.length}×${reps.length === 1 ? reps[0] : reps.join('/') || '?'}${top ? ` @ ${top}kg` : ''}`;
@@ -268,22 +284,24 @@
 
   // ---------- workout day ----------
   function exerciseHTML(e, i) {
-    const rows = e.sets.map((s, j) => {
+    const k = kindOf(e);
+    const cols = KINDS[k].cols;
+    const rows = e.sets.map((st, j) => {
       const h = e.hint?.[j] || {};
-      return `<tr>
-        <td>Set ${j + 1}</td>
-        <td><input inputmode="numeric" data-f="reps" data-s="${j}" value="${esc(s.reps)}" placeholder="${esc(h.reps || '')}" aria-label="Set ${j + 1} reps"></td>
-        <td><input inputmode="decimal" data-f="weight" data-s="${j}" value="${esc(s.weight)}" placeholder="${esc(h.weight || '')}" aria-label="Set ${j + 1} weight"></td>
-      </tr>`;
+      return `<tr><td>Set ${j + 1}</td>${cols.map(([f, label, mode, ph]) =>
+        `<td><input inputmode="${mode}" data-f="${f}" data-s="${j}" value="${esc(st[f] || '')}" placeholder="${esc(h[f] || (j === 0 ? ph : ''))}" aria-label="Set ${j + 1} ${label}"></td>`).join('')}</tr>`;
     }).join('');
+    const kinds = Object.entries(KINDS).map(([key, v]) =>
+      `<button class="kind" data-act="kind" data-kind="${key}" aria-pressed="${key === k}">${v.label}</button>`).join('');
     return `<div class="ex" data-i="${i}">
       <div class="ex-head">
         <span class="ex-num">${i + 1}</span>
         <input class="ex-name" data-f="name" value="${esc(e.name)}" placeholder="Exercise, e.g. Squats" autocomplete="off" enterkeyhint="next" aria-label="Exercise name">
         <button class="x" data-act="remove" aria-label="Remove exercise">&times;</button>
       </div>
+      <div class="kinds" role="group" aria-label="What to log">${kinds}</div>
       <table class="sets">
-        <thead><tr><th></th><th>Reps</th><th>Weight (kg)</th></tr></thead>
+        <thead><tr><th></th>${cols.map(([, label]) => `<th>${label}</th>`).join('')}</tr></thead>
         <tbody>${rows}</tbody>
       </table>
       <div class="stepper">
@@ -362,14 +380,15 @@
     if (btn.dataset.act === 'more') e.sets.push(emptySet());
     if (btn.dataset.act === 'less' && e.sets.length > 1) e.sets.pop();
     if (btn.dataset.act === 'remove') current.exercises.splice(i, 1);
+    if (btn.dataset.act === 'kind') e.kind = btn.dataset.kind;
     touch();
     renderExercises();
   });
-  // Enter in an exercise name jumps to its first reps box
+  // Enter in an exercise name jumps to its first set box
   $('exercises').addEventListener('keydown', (ev) => {
     if (ev.key === 'Enter' && ev.target.dataset.f === 'name') {
       ev.preventDefault();
-      ev.target.closest('.ex').querySelector('input[data-f=reps]')?.focus();
+      ev.target.closest('.ex').querySelector('tbody input')?.focus();
     }
   });
   $('dayName').addEventListener('keydown', (ev) => {
@@ -413,7 +432,7 @@
     const b = ev.target.closest('.item'); if (!b) return;
     const src = workouts.find((w) => w.id === b.dataset.id);
     current.exercises = src.exercises.filter((e) => e.name.trim()).map((e) => ({
-      ...newExercise(e.name, e.sets.length),
+      ...newExercise(e.name, e.sets.length, kindOf(e)),
       hint: e.sets.map((s) => ({ ...s })),
     }));
     if (!current.name.trim()) { current.name = src.name; $('dayName').value = src.name; }
@@ -446,8 +465,8 @@
           id: String(w.id || uid()), date: w.date, name: String(w.name || ''), notes: String(w.notes || ''),
           updated: Number(w.updated) || Date.now(),
           exercises: (w.exercises || []).map((e) => ({
-            id: String(e.id || uid()), name: String(e.name || ''),
-            sets: (e.sets || []).map((s) => ({ reps: String(s.reps ?? ''), weight: String(s.weight ?? '') })),
+            id: String(e.id || uid()), name: String(e.name || ''), kind: KINDS[e.kind] ? e.kind : 'weight',
+            sets: (e.sets || []).map((st) => ({ reps: String(st.reps ?? ''), weight: String(st.weight ?? ''), time: String(st.time ?? '') })),
           })),
         });
       const byId = new Map(workouts.map((w) => [w.id, w]));
