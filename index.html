@@ -13,58 +13,43 @@
 <title>Workout Log</title>
 <style>
   :root {
+    color-scheme: light dark;
     --bg: #f7f5f0;
     --card: #ffffff;
     --text: #1c1c1e;
     --muted: #8a8a8e;
     --line: #e5e2db;
+    --field: #f1efe9;
     --accent: #e0a100;
     --danger: #d14343;
     --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #1c1c1e;
-      --card: #2c2c2e;
-      --text: #f2f2f7;
-      --muted: #8e8e93;
-      --line: #3a3a3c;
-      --accent: #ffcc33;
-      --danger: #ff6b6b;
+      --bg: #1c1c1e; --card: #2c2c2e; --text: #f2f2f7; --muted: #8e8e93;
+      --line: #3a3a3c; --field: #3a3a3c; --accent: #ffcc33; --danger: #ff6b6b;
     }
   }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--font);
-    font-size: 17px;
-    -webkit-font-smoothing: antialiased;
-  }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { margin: 0; min-height: 100%; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 17px; -webkit-font-smoothing: antialiased; }
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
-  .app { max-width: 680px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; }
+  input, textarea { font: inherit; color: var(--text); }
+  input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .app { max-width: 680px; margin: 0 auto; }
   header {
-    position: sticky; top: 0; z-index: 2;
-    background: var(--bg);
+    position: sticky; top: 0; z-index: 3; background: var(--bg);
     padding: calc(env(safe-area-inset-top) + 12px) 16px 8px;
     display: flex; align-items: center; gap: 8px;
   }
   header h1 { font-size: 28px; margin: 0; flex: 1; letter-spacing: -0.02em; }
-  .link { color: var(--accent); font-weight: 600; padding: 6px 4px; }
-  .search {
-    margin: 0 16px 12px;
-    width: calc(100% - 32px);
-    padding: 9px 12px;
-    border-radius: 10px;
-    border: 0;
-    background: var(--line);
-    color: var(--text);
-    font: inherit;
-    font-size: 16px;
-  }
+  .link { color: var(--accent); font-weight: 600; padding: 8px 4px; min-height: 44px; }
+  .spacer { flex: 1; }
+
+  /* ---------- Home ---------- */
+  .search { display: block; margin: 0 16px 8px; width: calc(100% - 32px); padding: 10px 12px; border-radius: 10px; border: 0; background: var(--line); font-size: 16px; }
   .search::placeholder { color: var(--muted); }
-  main { flex: 1; padding: 0 16px calc(env(safe-area-inset-bottom) + 96px); }
+  .home main { padding: 0 16px calc(env(safe-area-inset-bottom) + 100px); }
   .month { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 18px 4px 6px; }
   .list { background: var(--card); border-radius: 12px; overflow: hidden; }
   .item { display: block; width: 100%; text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); }
@@ -77,114 +62,145 @@
   .empty { text-align: center; color: var(--muted); margin-top: 80px; line-height: 1.5; }
   .fab {
     position: fixed; right: max(20px, calc(50% - 320px)); bottom: calc(env(safe-area-inset-bottom) + 24px);
-    background: var(--accent); color: #1c1c1e;
-    font-weight: 700; padding: 14px 20px; border-radius: 999px;
+    background: var(--accent); color: #1c1c1e; font-weight: 700; padding: 14px 22px; border-radius: 999px;
     box-shadow: 0 6px 18px rgba(0,0,0,0.18);
   }
-  /* Editor */
-  .editor { display: none; flex-direction: column; flex: 1; }
-  .editing .editor { display: flex; }
+
+  /* ---------- Workout day ---------- */
+  .day { display: none; }
+  .editing .day { display: block; }
   .editing .home { display: none; }
-  .meta { padding: 0 16px; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 15px; }
-  .meta input[type=date] {
-    font: inherit; color: var(--text); background: var(--line); border: 0; border-radius: 8px; padding: 5px 8px;
+  .day main { padding: 0 16px calc(env(safe-area-inset-bottom) + 40px); }
+  .meta { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 15px; margin-bottom: 10px; }
+  .meta input[type=date] { background: var(--line); border: 0; border-radius: 8px; padding: 6px 8px; font-size: 16px; }
+  .saved { font-size: 13px; transition: opacity .3s; opacity: 0; }
+  .dayname { width: 100%; border: 0; background: transparent; font-size: 26px; font-weight: 700; padding: 4px 0 10px; letter-spacing: -0.01em; outline: none; }
+  .dayname::placeholder { color: var(--muted); font-weight: 600; }
+
+  .ex { background: var(--card); border-radius: 14px; padding: 12px 14px 10px; margin-bottom: 12px; }
+  .ex-head { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+  .ex-num { color: var(--muted); font-weight: 700; font-size: 15px; width: 22px; }
+  .ex-name { flex: 1; border: 0; background: transparent; font-size: 19px; font-weight: 600; padding: 6px 0; outline: none; }
+  .ex-name::placeholder { color: var(--muted); font-weight: 500; }
+  .x { color: var(--muted); font-size: 22px; width: 36px; height: 36px; border-radius: 50%; line-height: 1; }
+  .x:active { background: var(--line); }
+
+  .sets { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  .sets th { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; padding: 4px 4px 2px; }
+  .sets th:first-child, .sets td:first-child { width: 52px; text-align: left; }
+  .sets td { padding: 4px; text-align: center; }
+  .sets td:first-child { color: var(--muted); font-weight: 600; font-size: 15px; white-space: nowrap; }
+  .sets input {
+    width: 100%; height: 44px; border: 0; border-radius: 10px; background: var(--field);
+    text-align: center; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums;
   }
-  .meta .spacer { flex: 1; }
-  .saved { font-size: 13px; transition: opacity .3s; }
-  textarea {
-    flex: 1; width: 100%; min-height: 60vh;
-    padding: 12px 16px calc(env(safe-area-inset-bottom) + 40px);
-    border: 0; outline: none; resize: none;
-    background: transparent; color: var(--text);
-    font: inherit; font-size: 18px; line-height: 1.55;
-  }
-  textarea::placeholder { color: var(--muted); }
-  .toolbar { display: flex; gap: 18px; padding: 4px 16px 10px; font-size: 15px; }
-  .toolbar button { color: var(--accent); font-weight: 600; }
-  .toolbar .danger { color: var(--danger); margin-left: auto; }
-  /* Settings sheet */
-  dialog {
-    border: 0; border-radius: 14px; padding: 20px; width: min(92vw, 420px);
-    background: var(--card); color: var(--text);
-  }
-  dialog::backdrop { background: rgba(0,0,0,0.35); }
+  .sets input::placeholder { color: var(--muted); font-weight: 400; opacity: .7; }
+
+  .stepper { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 6px; font-size: 15px; color: var(--muted); }
+  .stepper span { padding: 0 6px; }
+  .stepper b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .step { width: 40px; height: 36px; border-radius: 10px; background: var(--field); color: var(--text); font-size: 20px; font-weight: 600; }
+  .step:disabled { opacity: .35; }
+
+  .addex { display: block; width: 100%; padding: 14px; border-radius: 14px; border: 2px dashed var(--line); color: var(--accent); font-weight: 700; margin-bottom: 16px; }
+  .repeat { display: block; width: 100%; padding: 12px; border-radius: 12px; background: var(--card); font-weight: 600; color: var(--accent); margin-bottom: 16px; }
+  .label { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 8px 4px 6px; }
+  .notes { width: 100%; min-height: 90px; border: 0; border-radius: 12px; background: var(--card); padding: 12px 14px; resize: vertical; font-size: 16px; line-height: 1.45; }
+  .notes::placeholder { color: var(--muted); }
+  .del { display: block; margin: 24px auto 0; color: var(--danger); font-weight: 600; padding: 10px; }
+
+  /* ---------- Sheets ---------- */
+  dialog { border: 0; border-radius: 16px; padding: 20px; width: min(92vw, 440px); background: var(--card); color: var(--text); }
+  dialog::backdrop { background: rgba(0,0,0,0.4); }
   dialog h2 { margin: 0 0 6px; font-size: 20px; }
   dialog p { color: var(--muted); font-size: 15px; line-height: 1.45; margin: 0 0 14px; }
-  dialog .row { display: flex; flex-direction: column; gap: 10px; }
-  dialog .btn { background: var(--line); border-radius: 10px; padding: 11px; font-weight: 600; text-align: center; }
-  dialog .close { margin-top: 14px; color: var(--accent); width: 100%; font-weight: 600; padding: 8px; }
+  dialog .col { display: flex; flex-direction: column; gap: 10px; }
+  dialog .btn { background: var(--line); border-radius: 10px; padding: 12px; font-weight: 600; text-align: center; }
+  dialog .btn.danger { background: var(--danger); color: #fff; }
+  dialog .close { margin-top: 12px; color: var(--accent); width: 100%; font-weight: 600; padding: 10px; }
+  dialog .list { background: var(--bg); max-height: 50vh; overflow: auto; }
+  .msg { font-size: 15px; color: var(--muted); text-align: center; margin-top: 10px; min-height: 1em; }
+
+  @media (prefers-reduced-motion: no-preference) { .ex.new { animation: pop .25s ease-out; } }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px); } }
 </style>
 </head>
 <body>
 <div class="app" id="app">
 
-  <!-- Home: list of sessions -->
+  <!-- Home: list of workout days -->
   <section class="home">
     <header>
       <h1>Workouts</h1>
-      <button class="link" id="settingsBtn" aria-label="Backup and settings">Backup</button>
+      <button class="link" id="settingsBtn">Backup</button>
     </header>
-    <input class="search" id="search" type="search" placeholder="Search sessions" autocomplete="off">
+    <input class="search" id="search" type="search" placeholder="Search workouts or exercises" autocomplete="off">
     <main id="list"></main>
-    <button class="fab" id="newBtn">+ New session</button>
+    <button class="fab" id="newBtn">+ New workout</button>
   </section>
 
-  <!-- Editor: one session -->
-  <section class="editor">
+  <!-- One workout day -->
+  <section class="day">
     <header>
-      <button class="link" id="backBtn">&lsaquo; Sessions</button>
-      <h1></h1>
+      <button class="link" id="backBtn">&lsaquo; Workouts</button>
+      <span class="spacer"></span>
+      <span class="saved" id="saved">Saved</span>
       <button class="link" id="doneBtn">Done</button>
     </header>
-    <div class="meta">
-      <input type="date" id="dateInput" aria-label="Session date">
-      <span id="weekday"></span>
-      <span class="spacer"></span>
-      <span class="saved" id="saved"></span>
-    </div>
-    <textarea id="body" spellcheck="true" placeholder="Leg day&#10;&#10;Squats 4x8 @ 60kg&#10;Romanian deadlifts 3x10&#10;Walking lunges 3x12 each leg&#10;Plank 3x45s"></textarea>
-    <div class="toolbar">
-      <button id="copyPrevBtn">Copy a past session in</button>
-      <button class="danger" id="deleteBtn">Delete</button>
-    </div>
+    <main>
+      <div class="meta">
+        <input type="date" id="dateInput" aria-label="Workout date">
+        <span id="weekday"></span>
+      </div>
+      <input class="dayname" id="dayName" placeholder="Workout name, e.g. Leg day" autocomplete="off" enterkeyhint="next">
+      <button class="repeat" id="repeatBtn">Repeat a past workout</button>
+      <div id="exercises"></div>
+      <button class="addex" id="addExBtn">+ Add exercise</button>
+      <div class="label">Notes</div>
+      <textarea class="notes" id="notes" placeholder="How it felt, anything to change next time..."></textarea>
+      <button class="del" id="deleteBtn">Delete this workout</button>
+    </main>
   </section>
 </div>
 
 <dialog id="settings">
   <h2>Backup</h2>
-  <p>Your sessions are saved on this device only. Download a backup now and then so you never lose them, or to move them to a new phone.</p>
-  <div class="row">
+  <p>Your workouts are saved on this device only. Download a backup now and then so you never lose them, or to move them to a new phone.</p>
+  <div class="col">
     <button class="btn" id="exportBtn">Download backup</button>
     <button class="btn" id="importBtn">Restore from backup</button>
     <input type="file" id="importFile" accept="application/json,.json" hidden>
   </div>
-  <button class="close" id="closeSettings">Close</button>
+  <div class="msg" id="backupMsg"></div>
+  <button class="close" data-close>Close</button>
 </dialog>
 
 <dialog id="picker">
-  <h2>Copy a past session</h2>
-  <p>Pick one to add its text to this session.</p>
-  <div class="list" id="pickerList" style="max-height:50vh;overflow:auto"></div>
-  <button class="close" id="closePicker">Cancel</button>
+  <h2>Repeat a past workout</h2>
+  <p>Copies its exercises and number of sets. Last time's reps and weights show in grey so you know what to aim for.</p>
+  <div class="list" id="pickerList"></div>
+  <button class="close" data-close>Cancel</button>
+</dialog>
+
+<dialog id="confirmDel">
+  <h2>Delete this workout?</h2>
+  <p>This can't be undone.</p>
+  <div class="col">
+    <button class="btn danger" id="confirmDelBtn">Delete</button>
+  </div>
+  <button class="close" data-close>Cancel</button>
 </dialog>
 
 <script>
-(() => {
-  const KEY = 'workout-log.sessions.v1';
+{
+  const KEY = 'workout-log.v2';
+  const OLD_KEY = 'workout-log.sessions.v1';
+  const DEFAULT_SETS = 3;
   const $ = (id) => document.getElementById(id);
 
-  // ---------- storage ----------
-  function load() {
-    try { return JSON.parse(localStorage.getItem(KEY)) || []; }
-    catch { return []; }
-  }
-  function save() {
-    localStorage.setItem(KEY, JSON.stringify(sessions));
-  }
-  let sessions = load();
-  let current = null;
-
-  // ---------- dates ----------
+  // ---------- helpers ----------
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const todayISO = () => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -193,93 +209,181 @@
   const fmtShort = (s) => parseISO(s).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
   const fmtWeekday = (s) => parseISO(s).toLocaleDateString(undefined, { weekday: 'long' });
   const fmtMonth = (s) => parseISO(s).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  const emptySet = () => ({ reps: '', weight: '' });
+  const newExercise = (name = '', n = DEFAULT_SETS) => ({ id: uid(), name, sets: Array.from({ length: n }, emptySet) });
 
-  // ---------- helpers ----------
-  const lines = (t) => t.split('\n').map((l) => l.trim()).filter(Boolean);
-  const titleOf = (s) => lines(s.body)[0] || 'Untitled session';
-  const previewOf = (s) => lines(s.body).slice(1, 4).join(' · ') || 'No exercises yet';
-  const sorted = () => [...sessions].sort((a, b) => b.date.localeCompare(a.date) || b.updated - a.updated);
-  const esc = (t) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  // ---------- storage ----------
+  function load() {
+    try {
+      const v2 = JSON.parse(localStorage.getItem(KEY));
+      if (Array.isArray(v2)) return v2;
+      // Bring over workouts from the first (notes-style) version
+      const v1 = JSON.parse(localStorage.getItem(OLD_KEY)) || [];
+      return v1.map(fromNote);
+    } catch { return []; }
+  }
+  function fromNote(s) {
+    const lines = String(s.body || '').split('\n').map((l) => l.trim()).filter(Boolean);
+    return { id: String(s.id || uid()), date: s.date, name: lines[0] || '', exercises: [], notes: lines.slice(1).join('\n'), updated: s.updated || Date.now() };
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(workouts)); } catch {}
+  }
+  let workouts = load();
+  let current = null;
 
-  // ---------- list ----------
+  const isEmpty = (w) => !w.name.trim() && !w.notes.trim() &&
+    w.exercises.every((e) => !e.name.trim() && e.sets.every((s) => !s.reps && !s.weight));
+  const titleOf = (w) => w.name.trim() || w.exercises.map((e) => e.name.trim()).filter(Boolean)[0] || 'Workout';
+  function setSummary(e) {
+    const done = e.sets.filter((s) => s.reps || s.weight);
+    if (!done.length) return `${e.sets.length} sets`;
+    const reps = [...new Set(done.map((s) => s.reps).filter(Boolean))];
+    const top = Math.max(...done.map((s) => parseFloat(s.weight) || 0));
+    return `${done.length}×${reps.length === 1 ? reps[0] : reps.join('/') || '?'}${top ? ` @ ${top}kg` : ''}`;
+  }
+  const previewOf = (w) => w.exercises.filter((e) => e.name.trim()).map((e) => `${e.name.trim()} ${setSummary(e)}`).join(' · ') || w.notes.split('\n')[0] || 'No exercises yet';
+  const sorted = () => [...workouts].sort((a, b) => b.date.localeCompare(a.date) || b.updated - a.updated);
+
+  // ---------- home list ----------
+  function itemHTML(w) {
+    return `<button class="item" data-id="${esc(w.id)}">
+      <div class="top"><span class="title">${esc(titleOf(w))}</span><span class="date">${esc(fmtShort(w.date))}</span></div>
+      <div class="preview">${esc(previewOf(w))}</div></button>`;
+  }
   function renderList() {
     const q = $('search').value.trim().toLowerCase();
-    const items = sorted().filter((s) => !q || s.body.toLowerCase().includes(q) || fmtShort(s.date).toLowerCase().includes(q));
-    const list = $('list');
-    if (!sessions.length) {
-      list.innerHTML = '<div class="empty">No sessions yet.<br>Tap <b>+ New session</b> and just start typing.</div>';
-      return;
-    }
-    if (!items.length) {
-      list.innerHTML = '<div class="empty">Nothing matches that search.</div>';
-      return;
-    }
+    const match = (w) => !q || [w.name, w.notes, fmtShort(w.date), ...w.exercises.map((e) => e.name)].join(' ').toLowerCase().includes(q);
+    const items = sorted().filter(match);
+    if (!workouts.length) { $('list').innerHTML = '<div class="empty">No workouts yet.<br>Tap <b>+ New workout</b> to log your first one.</div>'; return; }
+    if (!items.length) { $('list').innerHTML = '<div class="empty">Nothing matches that search.</div>'; return; }
     let html = '', month = null;
-    for (const s of items) {
-      const m = fmtMonth(s.date);
-      if (m !== month) {
-        if (month !== null) html += '</div>';
-        html += `<div class="month">${esc(m)}</div><div class="list">`;
-        month = m;
-      }
-      html += `<button class="item" data-id="${s.id}">
-        <div class="top"><span class="title">${esc(titleOf(s))}</span><span class="date">${esc(fmtShort(s.date))}</span></div>
-        <div class="preview">${esc(previewOf(s))}</div>
-      </button>`;
+    for (const w of items) {
+      const m = fmtMonth(w.date);
+      if (m !== month) { if (month) html += '</div>'; html += `<div class="month">${esc(m)}</div><div class="list">`; month = m; }
+      html += itemHTML(w);
     }
-    list.innerHTML = html + '</div>';
+    $('list').innerHTML = html + '</div>';
   }
 
-  // ---------- editor ----------
-  function open(s) {
-    current = s;
-    $('dateInput').value = s.date;
-    $('weekday').textContent = fmtWeekday(s.date);
-    $('body').value = s.body;
-    $('saved').textContent = '';
+  // ---------- workout day ----------
+  function exerciseHTML(e, i) {
+    const rows = e.sets.map((s, j) => {
+      const h = e.hint?.[j] || {};
+      return `<tr>
+        <td>Set ${j + 1}</td>
+        <td><input inputmode="numeric" data-f="reps" data-s="${j}" value="${esc(s.reps)}" placeholder="${esc(h.reps || '')}" aria-label="Set ${j + 1} reps"></td>
+        <td><input inputmode="decimal" data-f="weight" data-s="${j}" value="${esc(s.weight)}" placeholder="${esc(h.weight || '')}" aria-label="Set ${j + 1} weight"></td>
+      </tr>`;
+    }).join('');
+    return `<div class="ex" data-i="${i}">
+      <div class="ex-head">
+        <span class="ex-num">${i + 1}</span>
+        <input class="ex-name" data-f="name" value="${esc(e.name)}" placeholder="Exercise, e.g. Squats" autocomplete="off" enterkeyhint="next" aria-label="Exercise name">
+        <button class="x" data-act="remove" aria-label="Remove exercise">&times;</button>
+      </div>
+      <table class="sets">
+        <thead><tr><th></th><th>Reps</th><th>Weight (kg)</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="stepper">
+        <span><b>${e.sets.length}</b> ${e.sets.length === 1 ? 'set' : 'sets'}</span>
+        <button class="step" data-act="less" aria-label="Remove a set" ${e.sets.length <= 1 ? 'disabled' : ''}>&minus;</button>
+        <button class="step" data-act="more" aria-label="Add a set">+</button>
+      </div>
+    </div>`;
+  }
+  function renderExercises() {
+    $('exercises').innerHTML = current.exercises.map(exerciseHTML).join('');
+    $('repeatBtn').style.display = current.exercises.some((e) => e.name.trim()) || workouts.every((w) => w.id === current.id) ? 'none' : 'block';
+  }
+
+  function open(w) {
+    current = w;
+    $('dateInput').value = w.date;
+    $('weekday').textContent = fmtWeekday(w.date);
+    $('dayName').value = w.name;
+    $('notes').value = w.notes;
+    renderExercises();
     $('app').classList.add('editing');
     window.scrollTo(0, 0);
-    if (!s.body) setTimeout(() => $('body').focus(), 50);
-    if (history.state?.editing !== s.id) history.pushState({ editing: s.id }, '');
+    if (history.state?.editing !== w.id) history.pushState({ editing: w.id }, '');
   }
-
   function close() {
-    if (current && !current.body.trim()) {
-      // Don't keep empty sessions around
-      sessions = sessions.filter((x) => x.id !== current.id);
+    if (current) {
+      current.exercises.forEach((e) => delete e.hint);
+      if (isEmpty(current)) workouts = workouts.filter((x) => x.id !== current.id);
       save();
     }
     current = null;
     $('app').classList.remove('editing');
     renderList();
   }
-
   let savedTimer;
   function touch() {
     current.updated = Date.now();
-    if (!sessions.includes(current)) sessions.push(current);
+    if (!workouts.includes(current)) workouts.push(current);
     save();
-    $('saved').textContent = 'Saved';
     $('saved').style.opacity = 1;
     clearTimeout(savedTimer);
     savedTimer = setTimeout(() => ($('saved').style.opacity = 0), 1200);
   }
 
-  // ---------- events ----------
-  $('newBtn').onclick = () => open({ id: uid(), date: todayISO(), body: '', updated: Date.now() });
-  $('list').onclick = (e) => {
-    const b = e.target.closest('.item');
-    if (b) open(sessions.find((s) => s.id === b.dataset.id));
+  // ---------- events: home ----------
+  $('newBtn').onclick = () => {
+    open({ id: uid(), date: todayISO(), name: '', exercises: [newExercise()], notes: '', updated: Date.now() });
+    setTimeout(() => $('dayName').focus(), 50);
   };
+  $('list').onclick = (ev) => { const b = ev.target.closest('.item'); if (b) open(workouts.find((w) => w.id === b.dataset.id)); };
   $('search').oninput = renderList;
 
-  $('body').oninput = () => { current.body = $('body').value; touch(); };
+  // ---------- events: workout day ----------
   $('dateInput').onchange = () => {
     if (!$('dateInput').value) { $('dateInput').value = current.date; return; }
     current.date = $('dateInput').value;
     $('weekday').textContent = fmtWeekday(current.date);
     touch();
+  };
+  $('dayName').oninput = () => { current.name = $('dayName').value; touch(); };
+  $('notes').oninput = () => { current.notes = $('notes').value; touch(); };
+
+  $('exercises').addEventListener('input', (ev) => {
+    const card = ev.target.closest('.ex'); if (!card) return;
+    const e = current.exercises[+card.dataset.i];
+    const f = ev.target.dataset.f;
+    if (f === 'name') e.name = ev.target.value;
+    else e.sets[+ev.target.dataset.s][f] = ev.target.value.trim();
+    touch();
+  });
+  $('exercises').addEventListener('click', (ev) => {
+    const btn = ev.target.closest('[data-act]'); if (!btn) return;
+    const i = +btn.closest('.ex').dataset.i;
+    const e = current.exercises[i];
+    if (btn.dataset.act === 'more') e.sets.push(emptySet());
+    if (btn.dataset.act === 'less' && e.sets.length > 1) e.sets.pop();
+    if (btn.dataset.act === 'remove') current.exercises.splice(i, 1);
+    touch();
+    renderExercises();
+  });
+  // Enter in an exercise name jumps to its first reps box
+  $('exercises').addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' && ev.target.dataset.f === 'name') {
+      ev.preventDefault();
+      ev.target.closest('.ex').querySelector('input[data-f=reps]')?.focus();
+    }
+  });
+  $('dayName').addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') { ev.preventDefault(); $('exercises').querySelector('.ex-name')?.focus(); }
+  });
+
+  $('addExBtn').onclick = () => {
+    current.exercises.push(newExercise());
+    renderExercises();
+    const cards = $('exercises').querySelectorAll('.ex');
+    const card = cards[cards.length - 1];
+    card.classList.add('new');
+    card.querySelector('.ex-name').focus();
+    card.scrollIntoView({ block: 'center', behavior: 'smooth' });
   };
 
   const goBack = () => (history.state?.editing ? history.back() : close());
@@ -288,39 +392,41 @@
   window.addEventListener('popstate', () => { if (current) close(); });
 
   $('deleteBtn').onclick = () => {
-    if (current.body.trim() && !confirm('Delete this session?')) return;
-    sessions = sessions.filter((x) => x.id !== current.id);
-    current.body = '';
+    if (isEmpty(current)) { goBack(); return; }
+    $('confirmDel').showModal();
+  };
+  $('confirmDelBtn').onclick = () => {
+    workouts = workouts.filter((x) => x.id !== current.id);
     save();
+    $('confirmDel').close();
+    current.name = current.notes = ''; current.exercises = [];
     goBack();
   };
 
-  // Copy a past session's text in (handy for repeating a program)
-  $('copyPrevBtn').onclick = () => {
-    const others = sorted().filter((s) => s.id !== current.id);
-    if (!others.length) { alert('No past sessions yet.'); return; }
-    $('pickerList').innerHTML = others.map((s) => `<button class="item" data-id="${s.id}">
-      <div class="top"><span class="title">${esc(titleOf(s))}</span><span class="date">${esc(fmtShort(s.date))}</span></div>
-      <div class="preview">${esc(previewOf(s))}</div></button>`).join('');
+  // Repeat a past workout: copy exercises + set counts, show last numbers as hints
+  $('repeatBtn').onclick = () => {
+    const others = sorted().filter((w) => w.id !== current.id && w.exercises.some((e) => e.name.trim()));
+    $('pickerList').innerHTML = others.length ? others.map(itemHTML).join('') : '<div class="empty" style="margin:20px">No past workouts with exercises yet.</div>';
     $('picker').showModal();
   };
-  $('pickerList').onclick = (e) => {
-    const b = e.target.closest('.item');
-    if (!b) return;
-    const src = sessions.find((s) => s.id === b.dataset.id);
-    const ta = $('body');
-    ta.value = ta.value.trim() ? ta.value.replace(/\s*$/, '') + '\n\n' + src.body : src.body;
-    current.body = ta.value;
+  $('pickerList').onclick = (ev) => {
+    const b = ev.target.closest('.item'); if (!b) return;
+    const src = workouts.find((w) => w.id === b.dataset.id);
+    current.exercises = src.exercises.filter((e) => e.name.trim()).map((e) => ({
+      ...newExercise(e.name, e.sets.length),
+      hint: e.sets.map((s) => ({ ...s })),
+    }));
+    if (!current.name.trim()) { current.name = src.name; $('dayName').value = src.name; }
     touch();
+    renderExercises();
     $('picker').close();
   };
-  $('closePicker').onclick = () => $('picker').close();
 
-  // Backup
-  $('settingsBtn').onclick = () => $('settings').showModal();
-  $('closeSettings').onclick = () => $('settings').close();
+  // ---------- backup ----------
+  document.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => b.closest('dialog').close()));
+  $('settingsBtn').onclick = () => { $('backupMsg').textContent = ''; $('settings').showModal(); };
   $('exportBtn').onclick = () => {
-    const blob = new Blob([JSON.stringify({ app: 'workout-log', version: 1, sessions }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ app: 'workout-log', version: 2, workouts }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `workout-log-backup-${todayISO()}.json`;
@@ -328,34 +434,39 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
   $('importBtn').onclick = () => $('importFile').click();
-  $('importFile').onchange = async (e) => {
-    const file = e.target.files[0];
-    e.target.value = '';
+  $('importFile').onchange = async (ev) => {
+    const file = ev.target.files[0];
+    ev.target.value = '';
     if (!file) return;
     try {
       const data = JSON.parse(await file.text());
-      const incoming = (Array.isArray(data) ? data : data.sessions || [])
-        .filter((s) => s && typeof s.body === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.date))
-        .map((s) => ({ id: String(s.id || uid()), date: s.date, body: s.body, updated: Number(s.updated) || Date.now() }));
-      const byId = new Map(sessions.map((s) => [s.id, s]));
+      const raw = Array.isArray(data) ? data : data.workouts || data.sessions || [];
+      const incoming = raw.filter((w) => w && /^\d{4}-\d{2}-\d{2}$/.test(w.date)).map((w) =>
+        'body' in w ? fromNote(w) : {
+          id: String(w.id || uid()), date: w.date, name: String(w.name || ''), notes: String(w.notes || ''),
+          updated: Number(w.updated) || Date.now(),
+          exercises: (w.exercises || []).map((e) => ({
+            id: String(e.id || uid()), name: String(e.name || ''),
+            sets: (e.sets || []).map((s) => ({ reps: String(s.reps ?? ''), weight: String(s.weight ?? '') })),
+          })),
+        });
+      const byId = new Map(workouts.map((w) => [w.id, w]));
       let added = 0;
-      for (const s of incoming) { if (!byId.has(s.id)) added++; byId.set(s.id, s); }
-      sessions = [...byId.values()];
+      for (const w of incoming) { if (!byId.has(w.id)) added++; byId.set(w.id, w); }
+      workouts = [...byId.values()];
       save();
       renderList();
-      alert(`Restored ${incoming.length} sessions (${added} new).`);
-      $('settings').close();
+      $('backupMsg').textContent = `Restored ${incoming.length} workouts (${added} new).`;
     } catch {
-      alert("That file doesn't look like a Workout Log backup.");
+      $('backupMsg').textContent = "That file doesn't look like a Workout Log backup.";
     }
   };
 
   renderList();
-
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
-})();
+}
 </script>
 </body>
 </html>

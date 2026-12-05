@@ -1,13 +1,14 @@
 # Workout Log
 
-A dead simple workout log that works like a notes app. No exercise pickers, no forms.
+A simple, clear workout log. No exercise pickers: you type your own exercises.
 
-- Tap **+ New session** and type your workout however you like, e.g. `Squats 4x8 @ 60kg`.
-- The first line becomes the session's title in the list.
-- Every session is dated (today by default, tap the date to change it).
-- Past sessions are listed newest first, grouped by month, with search.
-- **Copy a past session in** lets you repeat a program without retyping it.
-- **Backup** downloads or restores all your sessions as a file.
+- Tap **+ New workout**. It's dated today (tap the date to change it).
+- Give the day a name if you like, e.g. `Leg day`.
+- Type each exercise name, then fill in reps and weight for each set. Every exercise starts with 3 sets; use **-** and **+** to change that.
+- **+ Add exercise** adds another one.
+- **Repeat a past workout** copies a previous day's exercises and sets, with last time's numbers shown in grey as a target.
+- Past workouts are listed newest first, grouped by month, with search.
+- **Backup** downloads or restores all your workouts as a file.
 
 Everything is saved on your device (browser local storage). Nothing is sent anywhere.
 
