@@ -1,6 +1,6 @@
 {
-  "name": "Workout Log",
-  "short_name": "Workouts",
+  "name": "Tworkout",
+  "short_name": "Tworkout",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
