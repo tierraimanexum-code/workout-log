@@ -27,7 +27,7 @@
     --glass: rgba(255,255,255,0.065);
     --line: #2e2e34;
     --field: rgba(255,255,255,0.08);
-    --accent: #b5f23d;
+    --accent: #a9f943;
     --on-accent: #0e0e10;
     --danger: #ff6b6b;
     --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -49,7 +49,7 @@
     display: flex; align-items: center; gap: 8px;
   }
   header h1 { font-family: var(--display); font-size: 32px; margin: 0; flex: 1; letter-spacing: -0.03em; font-weight: 700; display: flex; align-items: center; gap: 0; }
-  header h1 svg { width: 54px; height: 54px; flex: none; margin: 0 -5px 6px -9px; }
+  header h1 svg { width: 31px; height: 39px; flex: none; margin: 0 3px 3px 0; }
   .link { color: var(--accent); font-weight: 600; padding: 8px 4px; min-height: 44px; }
   .pill { background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 15px; height: 36px; padding: 0 16px; border-radius: 999px; }
   .ghost { background: var(--field); color: var(--text); font-weight: 600; font-size: 15px; height: 36px; padding: 0 14px; border-radius: 999px; }
@@ -164,7 +164,7 @@
   <!-- Home: list of workout days -->
   <section class="home">
     <header>
-      <h1 aria-label="Tworkout"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 21 12 12.5a3 3 0 0 1 3-3.5h10a3 3 0 0 1 3 3.5L27 21" fill="none" stroke="var(--accent)" stroke-width="3.6" stroke-linejoin="round"/><path d="M8.5 26.5a11.5 11.5 0 0 1 23 0c0 3.6-1.3 6.2-2.8 7.5H11.3c-1.5-1.3-2.8-3.9-2.8-7.5z" fill="var(--accent)"/><path d="M14 21.5h12v3.4h-4.3V32h-3.4v-7.1H14z" fill="var(--bg)"/></svg><span aria-hidden="true">workout</span></h1>
+      <h1 aria-label="Tworkout"><svg viewBox="250 160 752 946" aria-hidden="true"><defs><mask id="logoCut"><path fill="#fff" d="M500 170H752C860 170 942 250 942 350C942 395 925 440 905 490L880 560H370L345 490C325 440 308 395 308 350C308 250 390 170 500 170Z"/><path fill="#fff" d="M258 752A367 333 0 0 1 992 752A367 345 0 0 1 258 752Z"/><path d="M518 282H732C790 282 828 320 828 360C828 372 826 382 822 395L796 460C740 435 690 424 625 424C560 424 510 435 455 460L428 395C424 382 422 372 422 360C422 320 460 282 518 282Z"/><path d="M389 588H866L916 712H704V1110H550V712H339Z"/></mask></defs><rect x="250" y="160" width="752" height="946" fill="var(--accent)" mask="url(#logoCut)"/></svg><span aria-hidden="true">workout</span></h1>
       <button class="link" id="settingsBtn">Backup</button>
     </header>
     <input class="search" id="search" type="search" placeholder="Search workouts or exercises" autocomplete="off">
