@@ -10,7 +10,9 @@ A simple, clear workout log. No exercise pickers: you type your own exercises.
 - Each exercise has a switch for what to log: **Reps + weight** (squats), **Reps only** (banded crab walks, e.g. `20 steps`) or **Time** (e.g. `30s` on the rower, `1 min` back extension hold).
 - **Repeat a past workout** copies a previous day's exercises and sets, with last time's numbers shown in grey as a target.
 - Past workouts are listed newest first, grouped by month, with search.
-- **Backup** downloads or restores all your workouts as a file.
+- **Backup** saves all your workouts as a file. On a phone it opens the share sheet so you can **Save to Files** (iCloud Drive). A reminder appears when workouts haven't been backed up for a few days. **Restore from backup** brings them back.
+
+> On iPhone, deleting the home screen icon also deletes the workouts saved in it. Back up first.
 
 Everything is saved on your device (browser local storage). Nothing is sent anywhere.
 

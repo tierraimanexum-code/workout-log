@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0e0e10">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preload" href="space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tworkout">
 <link rel="manifest" href="manifest.webmanifest">
@@ -12,23 +13,24 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <title>Tworkout</title>
 <style>
-  :root {
-    color-scheme: light dark;
-    --bg: #f7f5f0;
-    --card: #ffffff;
-    --text: #1c1c1e;
-    --muted: #8a8a8e;
-    --line: #e5e2db;
-    --field: #f1efe9;
-    --accent: #e0a100;
-    --danger: #d14343;
-    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  @font-face {
+    font-family: 'Space Grotesk'; font-style: normal; font-weight: 500 700; font-display: swap;
+    src: url(space-grotesk.woff2) format('woff2');
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #1c1c1e; --card: #2c2c2e; --text: #f2f2f7; --muted: #8e8e93;
-      --line: #3a3a3c; --field: #3a3a3c; --accent: #ffcc33; --danger: #ff6b6b;
-    }
+  :root {
+    color-scheme: dark;
+    --bg: #0e0e10;
+    --card: #1a1a1e;
+    --text: #f4f4f5;
+    --muted: #a1a1aa;
+    --faint: #71717a;
+    --line: #2e2e34;
+    --field: #26262b;
+    --accent: #b5f23d;
+    --on-accent: #0e0e10;
+    --danger: #ff6b6b;
+    --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
   * { box-sizing: border-box; min-width: 0; }
   html, body { margin: 0; min-height: 100%; }
@@ -42,96 +44,109 @@
     padding: calc(env(safe-area-inset-top) + 12px) 16px 8px;
     display: flex; align-items: center; gap: 8px;
   }
-  header h1 { font-size: 28px; margin: 0; flex: 1; letter-spacing: -0.02em; }
+  header h1 { font-family: var(--display); font-size: 34px; margin: 0; flex: 1; letter-spacing: -0.03em; font-weight: 700; }
   .link { color: var(--accent); font-weight: 600; padding: 8px 4px; min-height: 44px; }
+  .pill { background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 15px; height: 36px; padding: 0 16px; border-radius: 999px; }
+  .ghost { background: var(--field); color: var(--text); font-weight: 600; font-size: 15px; height: 36px; padding: 0 14px; border-radius: 999px; }
   .spacer { flex: 1; }
 
   /* ---------- Home ---------- */
-  .search { display: block; margin: 0 16px 8px; width: calc(100% - 32px); padding: 10px 12px; border-radius: 10px; border: 0; background: var(--line); font-size: 16px; }
-  .search::placeholder { color: var(--muted); }
-  .home main { padding: 0 16px calc(env(safe-area-inset-bottom) + 100px); }
-  .month { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 18px 4px 6px; }
-  .list { background: var(--card); border-radius: 12px; overflow: hidden; }
-  .item { display: block; width: 100%; text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); }
-  .item:last-child { border-bottom: 0; }
-  .item:active { background: var(--line); }
+  .search { display: block; margin: 4px 16px 8px; width: calc(100% - 32px); padding: 12px 14px; border-radius: 14px; border: 0; background: var(--card); font-size: 16px; }
+  .search::placeholder { color: var(--faint); }
+  .home main { padding: 0 16px calc(env(safe-area-inset-bottom) + 110px); }
+  .month { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin: 22px 4px 8px; }
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .item { display: block; width: 100%; text-align: left; padding: 14px 16px; background: var(--card); border-radius: 18px; }
+  .item:active { background: var(--field); }
   .item .top { display: flex; gap: 8px; align-items: baseline; }
-  .item .title { font-weight: 600; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .item .date { color: var(--muted); font-size: 14px; white-space: nowrap; }
-  .item .preview { color: var(--muted); font-size: 15px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .title { font-weight: 700; font-size: 18px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .date { color: var(--accent); font-family: var(--display); font-weight: 600; font-size: 14px; white-space: nowrap; }
+  .item .preview { color: var(--muted); font-size: 15px; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nudge { background: var(--card); border-radius: 18px; padding: 14px 16px; margin: 6px 0 4px; display: flex; gap: 12px; align-items: center; font-size: 15px; line-height: 1.35; box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .nudge span { flex: 1; }
+  .nudge button { background: var(--accent); color: var(--on-accent); font-weight: 700; border-radius: 999px; padding: 9px 14px; white-space: nowrap; }
+  .lastb { font-size: 14px; color: var(--muted); text-align: center; margin: 12px 0 0; }
   .empty { text-align: center; color: var(--muted); margin-top: 80px; line-height: 1.5; }
   .fab {
     position: fixed; right: max(20px, calc(50% - 320px)); bottom: calc(env(safe-area-inset-bottom) + 24px);
-    background: var(--accent); color: #1c1c1e; font-weight: 700; padding: 14px 22px; border-radius: 999px;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+    background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 17px; padding: 16px 24px; border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
   }
+  .fab:active { transform: scale(.97); }
 
   /* ---------- Workout day ---------- */
   .day { display: none; }
   .editing .day { display: block; }
   .editing .home { display: none; }
   .day main { padding: 0 16px calc(env(safe-area-inset-bottom) + 40px); }
-  .meta { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 15px; margin-bottom: 10px; }
-  .meta input[type=date] { background: var(--line); border: 0; border-radius: 8px; padding: 6px 8px; font-size: 16px; }
-  .saved { font-size: 13px; transition: opacity .3s; opacity: 0; }
-  .dayname { width: 100%; border: 0; background: transparent; font-size: 26px; font-weight: 700; padding: 4px 0 10px; letter-spacing: -0.01em; outline: none; }
-  .dayname::placeholder { color: var(--muted); font-weight: 600; }
+  .meta { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin: 4px 4px 2px; }
+  .meta input[type=date] { background: var(--field); border: 0; border-radius: 10px; padding: 6px 10px; font-size: 15px; letter-spacing: 0; text-transform: none; }
+  .saved { font-size: 13px; color: var(--muted); transition: opacity .3s; opacity: 0; }
+  .dayname { width: 100%; border: 0; background: transparent; font-family: var(--display); font-size: 36px; font-weight: 700; padding: 2px 4px 14px; letter-spacing: -0.02em; outline: none; }
+  .dayname::placeholder { color: var(--faint); font-weight: 600; }
 
-  .ex { background: var(--card); border-radius: 14px; padding: 12px 14px 10px; margin-bottom: 12px; }
-  .ex-head { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
-  .ex-num { color: var(--muted); font-weight: 700; font-size: 15px; min-width: 14px; }
-  .grip { display: flex; align-items: center; gap: 6px; align-self: stretch; padding: 0 6px 0 0; margin-left: -4px; color: var(--muted); cursor: grab; touch-action: none; }
-  .grip svg { width: 14px; height: 20px; opacity: .55; }
+  .ex { background: var(--card); border-radius: 20px; padding: 14px 14px 12px; margin-bottom: 12px; }
+  .ex-head { display: flex; align-items: center; gap: 8px; padding-bottom: 2px; }
+  .ex-num { font-family: var(--display); font-weight: 700; font-size: 15px; width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; }
+  .grip { display: flex; align-items: center; gap: 6px; align-self: stretch; padding: 0 4px 0 0; margin-left: -4px; color: var(--faint); cursor: grab; touch-action: none; }
+  .grip svg { width: 14px; height: 20px; opacity: .7; }
   /* Long-press to drag: stop the phone selecting text or showing a menu on non-input parts */
   .ex { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; position: relative; }
   .ex input { -webkit-user-select: text; user-select: text; }
   .ex.shift { transition: transform .18s ease; }
-  .ex.dragging { z-index: 5; box-shadow: 0 14px 32px rgba(0,0,0,.22); transform-origin: center; cursor: grabbing; }
-  .ex.dragging .ex-head { opacity: .95; }
+  .ex.dragging { z-index: 5; box-shadow: 0 16px 36px rgba(0,0,0,.6), inset 0 0 0 1.5px var(--accent); transform-origin: center; cursor: grabbing; }
   .ex.pressing { transition: transform .2s ease; transform: scale(.985); }
-  .dragtip { font-size: 13px; color: var(--muted); text-align: center; margin: -4px 0 12px; }
-  .ex-name { flex: 1; border: 0; background: transparent; font-size: 19px; font-weight: 600; padding: 6px 0; outline: none; }
-  .ex-name::placeholder { color: var(--muted); font-weight: 500; }
-  .x { color: var(--muted); font-size: 22px; width: 36px; height: 36px; border-radius: 50%; line-height: 1; }
-  .x:active { background: var(--line); }
+  .dragtip { font-size: 13px; color: var(--faint); text-align: center; margin: -2px 0 12px; }
+  .ex-name { flex: 1; border: 0; background: transparent; font-size: 20px; font-weight: 700; padding: 6px 0; outline: none; }
+  .ex-name::placeholder { color: var(--faint); font-weight: 600; }
+  .x { color: var(--faint); font-size: 24px; width: 40px; height: 40px; border-radius: 50%; line-height: 1; }
+  .x:active { background: var(--field); }
 
-  .kinds { display: flex; gap: 6px; margin: 8px 0 2px; flex-wrap: wrap; }
-  .kind { font-size: 13px; font-weight: 600; padding: 6px 11px; border-radius: 999px; background: var(--field); color: var(--muted); min-height: 32px; }
-  .kind[aria-pressed=true] { background: var(--text); color: var(--bg); }
-  .sets { width: 100%; border-collapse: collapse; margin-top: 6px; }
-  .sets th { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; padding: 4px 4px 2px; }
-  .sets th:first-child, .sets td:first-child { width: 52px; text-align: left; }
+  .kinds { display: flex; gap: 6px; margin: 8px 0 4px; flex-wrap: wrap; }
+  .kind { font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--field); color: var(--muted); min-height: 32px; }
+  .kind[aria-pressed=true] { background: var(--text); color: var(--bg); font-weight: 700; }
+  .sets { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 6px; }
+  .sets th { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; text-align: center; padding: 4px 4px 2px; }
+  .sets th:first-child, .sets td:first-child { width: 56px; text-align: left; }
   .sets td { padding: 4px; text-align: center; }
-  .sets td:first-child { color: var(--muted); font-weight: 600; font-size: 15px; white-space: nowrap; }
+  .sets td:first-child { color: var(--faint); font-family: var(--display); font-weight: 700; font-size: 15px; white-space: nowrap; padding-left: 2px; }
+  .sets tr.done td:first-child { color: var(--accent); }
   .sets input {
-    width: 100%; height: 44px; border: 0; border-radius: 10px; background: var(--field);
-    text-align: center; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums;
+    width: 100%; height: 48px; border: 0; border-radius: 12px; background: var(--field);
+    text-align: center; font-family: var(--display); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums;
+    transition: background-color .15s, color .15s;
   }
-  .sets input::placeholder { color: var(--muted); font-weight: 400; opacity: .7; }
+  .sets input.on { background: var(--accent); color: var(--on-accent); }
+  .sets input.on:focus-visible { outline-color: var(--text); }
+  .sets input::placeholder { color: var(--faint); font-weight: 500; opacity: 1; font-size: 17px; font-family: var(--font); }
 
-  .stepper { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 6px; font-size: 15px; color: var(--muted); }
+  .stepper { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; font-size: 14px; color: var(--muted); }
   .stepper span { padding: 0 6px; }
   .stepper b { color: var(--text); font-variant-numeric: tabular-nums; }
-  .step { width: 40px; height: 36px; border-radius: 10px; background: var(--field); color: var(--text); font-size: 20px; font-weight: 600; }
+  .step { width: 44px; height: 36px; border-radius: 10px; background: var(--field); color: var(--text); font-size: 20px; font-weight: 600; }
+  .step:active { background: var(--line); }
   .step:disabled { opacity: .35; }
 
-  .addex { display: block; width: 100%; padding: 14px; border-radius: 14px; border: 2px dashed var(--line); color: var(--accent); font-weight: 700; margin-bottom: 16px; }
-  .repeat { display: block; width: 100%; padding: 12px; border-radius: 12px; background: var(--card); font-weight: 600; color: var(--accent); margin-bottom: 16px; }
-  .label { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 8px 4px 6px; }
-  .notes { width: 100%; min-height: 90px; border: 0; border-radius: 12px; background: var(--card); padding: 12px 14px; resize: vertical; font-size: 16px; line-height: 1.45; }
-  .notes::placeholder { color: var(--muted); }
-  .del { display: block; margin: 24px auto 0; color: var(--danger); font-weight: 600; padding: 10px; }
+  .addex { display: block; width: 100%; height: 56px; border-radius: 18px; border: 2px dashed #3f3f46; color: var(--accent); font-weight: 700; font-size: 16px; margin-bottom: 16px; }
+  .repeat { display: block; width: 100%; height: 52px; border-radius: 16px; background: var(--card); font-weight: 600; color: var(--accent); margin-bottom: 14px; }
+  .label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin: 8px 4px 8px; }
+  .notes { width: 100%; min-height: 96px; border: 0; border-radius: 18px; background: var(--card); padding: 14px 16px; resize: vertical; font-size: 16px; line-height: 1.45; }
+  .notes::placeholder { color: var(--faint); }
+  .del { display: block; margin: 24px auto 0; color: var(--danger); font-weight: 600; padding: 10px; min-height: 44px; }
 
   /* ---------- Sheets ---------- */
-  dialog { border: 0; border-radius: 16px; padding: 20px; width: min(92vw, 440px); background: var(--card); color: var(--text); }
-  dialog::backdrop { background: rgba(0,0,0,0.4); }
-  dialog h2 { margin: 0 0 6px; font-size: 20px; }
+  dialog { border: 0; border-radius: 24px; padding: 22px; width: min(92vw, 440px); background: var(--card); color: var(--text); }
+  dialog::backdrop { background: rgba(0,0,0,0.65); }
+  dialog h2 { margin: 0 0 8px; font-family: var(--display); font-size: 24px; letter-spacing: -0.01em; }
   dialog p { color: var(--muted); font-size: 15px; line-height: 1.45; margin: 0 0 14px; }
+  dialog p b { color: var(--text); }
   dialog .col { display: flex; flex-direction: column; gap: 10px; }
-  dialog .btn { background: var(--line); border-radius: 10px; padding: 12px; font-weight: 600; text-align: center; }
-  dialog .btn.danger { background: var(--danger); color: #fff; }
-  dialog .close { margin-top: 12px; color: var(--accent); width: 100%; font-weight: 600; padding: 10px; }
-  dialog .list { background: var(--bg); max-height: 50vh; overflow: auto; }
+  dialog .btn { background: var(--field); border-radius: 14px; padding: 14px; font-weight: 700; text-align: center; }
+  dialog .btn.primary { background: var(--accent); color: var(--on-accent); }
+  dialog .btn.danger { background: var(--danger); color: #1a0505; }
+  dialog .close { margin-top: 12px; color: var(--accent); width: 100%; font-weight: 600; padding: 10px; min-height: 44px; }
+  dialog .list { max-height: 50vh; overflow: auto; }
+  dialog .list .item { background: var(--field); }
   .msg { font-size: 15px; color: var(--muted); text-align: center; margin-top: 10px; min-height: 1em; }
 
   @media (prefers-reduced-motion: no-preference) { .ex.new { animation: pop .25s ease-out; } }
@@ -148,7 +163,7 @@
       <button class="link" id="settingsBtn">Backup</button>
     </header>
     <input class="search" id="search" type="search" placeholder="Search workouts or exercises" autocomplete="off">
-    <main id="list"></main>
+    <main><div id="nudge"></div><div id="list"></div></main>
     <button class="fab" id="newBtn">+ New workout</button>
   </section>
 
@@ -158,7 +173,7 @@
       <button class="link" id="backBtn">&lsaquo; Workouts</button>
       <span class="spacer"></span>
       <span class="saved" id="saved">Saved</span>
-      <button class="link" id="doneBtn">Done</button>
+      <button class="pill" id="doneBtn">Done</button>
     </header>
     <main>
       <div class="meta">
@@ -179,12 +194,14 @@
 
 <dialog id="settings">
   <h2>Backup</h2>
-  <p>Your workouts are saved on this device only. Download a backup now and then so you never lose them, or to move them to a new phone.</p>
+  <p>Your workouts are saved inside this app on this phone only. If the app is deleted, they go with it, so back up now and then.</p>
+  <p>Tap <b>Back up now</b>, then choose <b>Save to Files</b> and pick <b>iCloud Drive</b>. To get them back later, use <b>Restore from backup</b> and pick that file.</p>
   <div class="col">
-    <button class="btn" id="exportBtn">Download backup</button>
+    <button class="btn primary" id="exportBtn">Back up now</button>
     <button class="btn" id="importBtn">Restore from backup</button>
     <input type="file" id="importFile" accept="application/json,.json" hidden>
   </div>
+  <div class="lastb" id="lastBackup"></div>
   <div class="msg" id="backupMsg"></div>
   <button class="close" data-close>Close</button>
 </dialog>
@@ -279,6 +296,7 @@
       <div class="preview">${esc(previewOf(w))}</div></button>`;
   }
   function renderList() {
+    renderNudge();
     const q = $('search').value.trim().toLowerCase();
     const match = (w) => !q || [w.name, w.notes, fmtShort(w.date), ...w.exercises.map((e) => e.name)].join(' ').toLowerCase().includes(q);
     const items = sorted().filter(match);
@@ -299,8 +317,8 @@
     const cols = KINDS[k].cols;
     const rows = e.sets.map((st, j) => {
       const h = e.hint?.[j] || {};
-      return `<tr><td>Set ${j + 1}</td>${cols.map(([f, label, mode, ph]) =>
-        `<td><input inputmode="${mode}" data-f="${f}" data-s="${j}" value="${esc(st[f] || '')}" placeholder="${esc(h[f] || (j === 0 ? ph : ''))}" aria-label="Set ${j + 1} ${label}"></td>`).join('')}</tr>`;
+      return `<tr class="${filled(e, st) ? 'done' : ''}"><td>Set ${j + 1}</td>${cols.map(([f, label, mode, ph]) =>
+        `<td><input class="${st[f] ? 'on' : ''}" inputmode="${mode}" data-f="${f}" data-s="${j}" value="${esc(st[f] || '')}" placeholder="${esc(h[f] || (j === 0 ? ph : ''))}" aria-label="Set ${j + 1} ${label}"></td>`).join('')}</tr>`;
     }).join('');
     const kinds = Object.entries(KINDS).map(([key, v]) =>
       `<button class="kind" data-act="kind" data-kind="${key}" aria-pressed="${key === k}">${v.label}</button>`).join('');
@@ -382,7 +400,13 @@
     const e = current.exercises[+card.dataset.i];
     const f = ev.target.dataset.f;
     if (f === 'name') e.name = ev.target.value;
-    else e.sets[+ev.target.dataset.s][f] = ev.target.value.trim();
+    else {
+      const st = e.sets[+ev.target.dataset.s];
+      st[f] = ev.target.value.trim();
+      // Light up filled boxes and finished sets
+      ev.target.classList.toggle('on', !!st[f]);
+      ev.target.closest('tr').classList.toggle('done', filled(e, st));
+    }
     touch();
   });
   $('exercises').addEventListener('click', (ev) => {
@@ -559,16 +583,59 @@
     list.addEventListener('contextmenu', (ev) => { if (press || drag) ev.preventDefault(); });
   }
 
+  // ---------- backup reminder ----------
+  const BACKUP_KEY = 'workout-log.lastBackup';
+  const lastBackup = () => { try { return JSON.parse(localStorage.getItem(BACKUP_KEY)); } catch { return null; } };
+  function markBackedUp() {
+    try { localStorage.setItem(BACKUP_KEY, JSON.stringify({ at: Date.now() })); } catch {}
+    renderNudge();
+    showLastBackup();
+  }
+  function showLastBackup() {
+    const lb = lastBackup();
+    $('lastBackup').textContent = lb ? `Last backup: ${new Date(lb.at).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}` : 'No backup yet';
+  }
+  // Nudge when there are workouts that aren't in a backup yet and the last backup is over 3 days old
+  function renderNudge() {
+    const lb = lastBackup();
+    const unsaved = workouts.filter((w) => !lb || w.updated > lb.at).length;
+    const stale = !lb || Date.now() - lb.at > 3 * 864e5;
+    $('nudge').innerHTML = unsaved && stale
+      ? `<div class="nudge"><span>${lb ? `${unsaved} workout${unsaved > 1 ? 's' : ''} not backed up yet.` : 'Your workouts aren\'t backed up yet.'} Save a copy so they're safe.</span><button id="nudgeBtn">Back up</button></div>`
+      : '';
+    $('nudgeBtn')?.addEventListener('click', openBackup);
+  }
+
   // ---------- backup ----------
   document.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => b.closest('dialog').close()));
-  $('settingsBtn').onclick = () => { $('backupMsg').textContent = ''; $('settings').showModal(); };
-  $('exportBtn').onclick = () => {
-    const blob = new Blob([JSON.stringify({ app: 'workout-log', version: 2, workouts }, null, 2)], { type: 'application/json' });
+  function openBackup() {
+    $('backupMsg').textContent = '';
+    showLastBackup();
+    $('settings').showModal();
+  }
+  $('settingsBtn').onclick = openBackup;
+  $('exportBtn').onclick = async () => {
+    const name = `tworkout-backup-${todayISO()}.json`;
+    const json = JSON.stringify({ app: 'workout-log', version: 2, workouts }, null, 2);
+    const file = new File([json], name, { type: 'application/json' });
+    // On phones, open the share sheet so it can go to Files / iCloud Drive
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'Tworkout backup' });
+        markBackedUp();
+        $('backupMsg').textContent = 'Backed up. Keep that file somewhere safe.';
+      } catch (err) {
+        if (err.name !== 'AbortError') $('backupMsg').textContent = "Couldn't open the share sheet. Try again.";
+      }
+      return;
+    }
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `tworkout-backup-${todayISO()}.json`;
+    a.href = URL.createObjectURL(file);
+    a.download = name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    markBackedUp();
+    $('backupMsg').textContent = 'Backup downloaded.';
   };
   $('importBtn').onclick = () => $('importFile').click();
   $('importFile').onchange = async (ev) => {
@@ -599,6 +666,7 @@
     }
   };
 
+  navigator.storage?.persist?.().catch(() => {});
   renderList();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});

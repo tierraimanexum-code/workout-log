@@ -1,6 +1,6 @@
 // Caches the app so it opens offline. Bump VERSION when files change.
-const VERSION = 'v4';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg'];
+const VERSION = 'v6';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'space-grotesk.woff2'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
