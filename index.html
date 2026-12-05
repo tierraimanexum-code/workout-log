@@ -59,6 +59,10 @@
   .item .title { font-weight: 600; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .item .date { color: var(--muted); font-size: 14px; white-space: nowrap; }
   .item .preview { color: var(--muted); font-size: 15px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nudge { background: var(--card); border-radius: 12px; padding: 12px 14px; margin: 6px 0 4px; display: flex; gap: 12px; align-items: center; font-size: 15px; line-height: 1.35; border-left: 4px solid var(--accent); }
+  .nudge span { flex: 1; }
+  .nudge button { background: var(--accent); color: #1c1c1e; font-weight: 700; border-radius: 999px; padding: 9px 14px; white-space: nowrap; }
+  .lastb { font-size: 14px; color: var(--muted); text-align: center; margin: 12px 0 0; }
   .empty { text-align: center; color: var(--muted); margin-top: 80px; line-height: 1.5; }
   .fab {
     position: fixed; right: max(20px, calc(50% - 320px)); bottom: calc(env(safe-area-inset-bottom) + 24px);
@@ -148,7 +152,7 @@
       <button class="link" id="settingsBtn">Backup</button>
     </header>
     <input class="search" id="search" type="search" placeholder="Search workouts or exercises" autocomplete="off">
-    <main id="list"></main>
+    <main><div id="nudge"></div><div id="list"></div></main>
     <button class="fab" id="newBtn">+ New workout</button>
   </section>
 
@@ -179,12 +183,14 @@
 
 <dialog id="settings">
   <h2>Backup</h2>
-  <p>Your workouts are saved on this device only. Download a backup now and then so you never lose them, or to move them to a new phone.</p>
+  <p>Your workouts are saved inside this app on this phone only. If the app is deleted, they go with it, so back up now and then.</p>
+  <p>Tap <b>Back up now</b>, then choose <b>Save to Files</b> and pick <b>iCloud Drive</b>. To get them back later, use <b>Restore from backup</b> and pick that file.</p>
   <div class="col">
-    <button class="btn" id="exportBtn">Download backup</button>
+    <button class="btn" id="exportBtn" style="background:var(--accent);color:#1c1c1e">Back up now</button>
     <button class="btn" id="importBtn">Restore from backup</button>
     <input type="file" id="importFile" accept="application/json,.json" hidden>
   </div>
+  <div class="lastb" id="lastBackup"></div>
   <div class="msg" id="backupMsg"></div>
   <button class="close" data-close>Close</button>
 </dialog>
@@ -279,6 +285,7 @@
       <div class="preview">${esc(previewOf(w))}</div></button>`;
   }
   function renderList() {
+    renderNudge();
     const q = $('search').value.trim().toLowerCase();
     const match = (w) => !q || [w.name, w.notes, fmtShort(w.date), ...w.exercises.map((e) => e.name)].join(' ').toLowerCase().includes(q);
     const items = sorted().filter(match);
@@ -559,16 +566,59 @@
     list.addEventListener('contextmenu', (ev) => { if (press || drag) ev.preventDefault(); });
   }
 
+  // ---------- backup reminder ----------
+  const BACKUP_KEY = 'workout-log.lastBackup';
+  const lastBackup = () => { try { return JSON.parse(localStorage.getItem(BACKUP_KEY)); } catch { return null; } };
+  function markBackedUp() {
+    try { localStorage.setItem(BACKUP_KEY, JSON.stringify({ at: Date.now() })); } catch {}
+    renderNudge();
+    showLastBackup();
+  }
+  function showLastBackup() {
+    const lb = lastBackup();
+    $('lastBackup').textContent = lb ? `Last backup: ${new Date(lb.at).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}` : 'No backup yet';
+  }
+  // Nudge when there are workouts that aren't in a backup yet and the last backup is over 3 days old
+  function renderNudge() {
+    const lb = lastBackup();
+    const unsaved = workouts.filter((w) => !lb || w.updated > lb.at).length;
+    const stale = !lb || Date.now() - lb.at > 3 * 864e5;
+    $('nudge').innerHTML = unsaved && stale
+      ? `<div class="nudge"><span>${lb ? `${unsaved} workout${unsaved > 1 ? 's' : ''} not backed up yet.` : 'Your workouts aren\'t backed up yet.'} Save a copy so they're safe.</span><button id="nudgeBtn">Back up</button></div>`
+      : '';
+    $('nudgeBtn')?.addEventListener('click', openBackup);
+  }
+
   // ---------- backup ----------
   document.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => b.closest('dialog').close()));
-  $('settingsBtn').onclick = () => { $('backupMsg').textContent = ''; $('settings').showModal(); };
-  $('exportBtn').onclick = () => {
-    const blob = new Blob([JSON.stringify({ app: 'workout-log', version: 2, workouts }, null, 2)], { type: 'application/json' });
+  function openBackup() {
+    $('backupMsg').textContent = '';
+    showLastBackup();
+    $('settings').showModal();
+  }
+  $('settingsBtn').onclick = openBackup;
+  $('exportBtn').onclick = async () => {
+    const name = `tworkout-backup-${todayISO()}.json`;
+    const json = JSON.stringify({ app: 'workout-log', version: 2, workouts }, null, 2);
+    const file = new File([json], name, { type: 'application/json' });
+    // On phones, open the share sheet so it can go to Files / iCloud Drive
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'Tworkout backup' });
+        markBackedUp();
+        $('backupMsg').textContent = 'Backed up. Keep that file somewhere safe.';
+      } catch (err) {
+        if (err.name !== 'AbortError') $('backupMsg').textContent = "Couldn't open the share sheet. Try again.";
+      }
+      return;
+    }
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `tworkout-backup-${todayISO()}.json`;
+    a.href = URL.createObjectURL(file);
+    a.download = name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    markBackedUp();
+    $('backupMsg').textContent = 'Backup downloaded.';
   };
   $('importBtn').onclick = () => $('importFile').click();
   $('importFile').onchange = async (ev) => {
@@ -599,6 +649,7 @@
     }
   };
 
+  navigator.storage?.persist?.().catch(() => {});
   renderList();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});

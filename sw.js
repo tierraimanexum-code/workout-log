@@ -1,5 +1,5 @@
 // Caches the app so it opens offline. Bump VERSION when files change.
-const VERSION = 'v4';
+const VERSION = 'v5';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', (e) => {
