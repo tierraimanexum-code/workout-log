@@ -6,6 +6,7 @@ A simple, clear workout log. No exercise pickers: you type your own exercises.
 - Give the day a name if you like, e.g. `Leg day`.
 - Type each exercise name, then fill in reps and weight for each set. Every exercise starts with 3 sets; use **-** and **+** to change that.
 - **+ Add exercise** adds another one.
+- Each exercise has a switch for what to log: **Reps + weight** (squats), **Reps only** (banded crab walks, e.g. `20 steps`) or **Time** (e.g. `30s` on the rower, `1 min` back extension hold).
 - **Repeat a past workout** copies a previous day's exercises and sets, with last time's numbers shown in grey as a target.
 - Past workouts are listed newest first, grouped by month, with search.
 - **Backup** downloads or restores all your workouts as a file.
