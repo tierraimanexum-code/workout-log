@@ -1,5 +1,5 @@
 // Caches the app so it opens offline. Bump VERSION when files change.
-const VERSION = 'v6';
+const VERSION = 'v7';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'space-grotesk.woff2'];
 
 self.addEventListener('install', (e) => {
