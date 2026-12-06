@@ -88,7 +88,8 @@
   .meta input[type=date] { background: var(--field); border: 0; border-radius: 10px; padding: 6px 10px; font-size: 15px; letter-spacing: 0; text-transform: none; }
   .saved { font-size: 13px; color: var(--muted); transition: opacity .3s; opacity: 0; }
   .dayname { width: 100%; border: 0; background: transparent; font-family: var(--display); font-size: 36px; font-weight: 700; padding: 2px 4px 14px; letter-spacing: -0.02em; outline: none; }
-  .dayname::placeholder { color: var(--faint); font-weight: 600; }
+  .dayname:focus-visible { outline: none; }
+  .dayname::placeholder { color: var(--faint); font-weight: 600; font-size: 24px; letter-spacing: -0.01em; }
 
   .ex { background: var(--glass); border-radius: 20px; padding: 14px 14px 12px; margin-bottom: 12px; }
   .ex-head { display: flex; align-items: center; gap: 8px; padding-bottom: 2px; }
@@ -185,7 +186,7 @@
         <input type="date" id="dateInput" aria-label="Workout date">
         <span id="weekday"></span>
       </div>
-      <input class="dayname" id="dayName" placeholder="Workout name, e.g. Leg day" autocomplete="off" enterkeyhint="next">
+      <input class="dayname" id="dayName" placeholder="Workout title, e.g. Leg day" autocomplete="off" autocorrect="off" enterkeyhint="next">
       <button class="repeat" id="repeatBtn">Repeat a past workout</button>
       <div id="exercises"></div>
       <div class="dragtip" id="dragTip">Hold an exercise and drag to move it</div>
